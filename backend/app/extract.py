@@ -5,7 +5,7 @@ def extract_pdf(data: bytes) -> str:
         with fitz.open(stream=data, filetype="pdf") as doc:
             if doc.is_encrypted:
                 raise ValueError("Encrypted PDFs are not supported. Please upload an unlocked PDF.")
-            text = "\\n".join(page.get_text("text") for page in doc)
+            text = "\n".join(page.get_text("text") for page in doc)
             return text[:100_000]
     except ValueError:
         raise
