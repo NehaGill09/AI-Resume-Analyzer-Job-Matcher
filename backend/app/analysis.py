@@ -1,9 +1,8 @@
 import re
-from collections import Counter
 
 SKILL_BANK = sorted(set("""
 python java javascript typescript c c++ c# go rust ruby php kotlin swift scala sql nosql mongodb postgresql mysql redis
-react angular vue next.js node.js node express nestjs fastapi django flask spring boot .net asp.net
+react angular vue next.js node.js express nestjs fastapi django flask spring boot .net asp.net
 html css sass tailwind bootstrap vite webpack
 aws azure gcp cloud docker kubernetes terraform linux git github gitlab ci/cd devops
 machine learning deep learning artificial intelligence nlp computer vision pandas numpy scikit-learn pytorch tensorflow
@@ -14,30 +13,27 @@ communication leadership teamwork problem solving project management research wr
 figma ux ui design product management sales marketing seo content strategy
 """.split()))
 
+def _has_skill(text: str, skill: str) -> bool:
+    # Multiword and punctuation-bearing skills need safe boundary matching to reduce substring false positives.
+    pattern = r"(?<![a-z0-9])" + re.escape(skill.lower()) + r"(?![a-z0-9])"
+    return bool(re.search(pattern, text.lower()))
+
 def tokens(text: str):
-    low=text.lower()
-    found=set()
-    for skill in SKILL_BANK:
-        if skill in low:
-            found.add(skill)
-    return found
+    return {skill for skill in SKILL_BANK if _has_skill(text, skill)}
 
 def analyze_resume(resume: str, jd: str):
     resume_skills=tokens(resume)
     jd_skills=tokens(jd)
     matched=sorted(resume_skills & jd_skills)
     missing=sorted(jd_skills - resume_skills)
-    if jd_skills:
-        skill_match=round(len(matched)/len(jd_skills)*100)
-    else:
-        skill_match=0
-    words=set(re.findall(r"[a-zA-Z][a-zA-Z+#.]{2,}", jd.lower()))
+    skill_match=round(len(matched)/len(jd_skills)*100) if jd_skills else 0
+    jd_words=set(re.findall(r"[a-zA-Z][a-zA-Z+#.]{2,}", jd.lower()))
     resume_words=set(re.findall(r"[a-zA-Z][a-zA-Z+#.]{2,}", resume.lower()))
-    keywords=sorted(words & resume_words)
-    keyword_coverage=round(len(keywords)/max(1,len(words))*100)
+    keywords=sorted(jd_words & resume_words)
+    keyword_coverage=round(len(keywords)/max(1,len(jd_words))*100)
     sections={name: bool(re.search(pattern, resume, re.I)) for name,pattern in {
       "Contact details":r"email|@|phone|linkedin",
-      "Experience":r"experience|employment|work history",
+      "Experience":r"experience|employment|work history|internship",
       "Education":r"education|university|college|degree",
       "Skills":r"skills|technologies|technical",
       "Projects":r"projects|portfolio"
