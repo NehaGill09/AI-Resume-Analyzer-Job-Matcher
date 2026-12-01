@@ -6,7 +6,7 @@ A full-stack ATS-style resume analysis app. Upload a PDF resume, paste a job des
 - React + TypeScript + Vite frontend
 - FastAPI backend with PDF extraction (PyMuPDF)
 - Transparent rule-based analysis (works offline; no AI key required)
-- Optional OpenAI-compatible enhancement via environment variables
+- AI provider integration is not enabled in this baseline (the current analyzer is deterministic and local)
 - Docker Compose for local setup
 
 ## Run locally
